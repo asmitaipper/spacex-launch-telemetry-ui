@@ -187,8 +187,12 @@ body {
   position: relative;
 }
 
+.chart-heading { display:flex; justify-content:space-between; align-items:center; gap:12px; }
+.chart-heading #chartReading { color:var(--accent); font-size:11px; }
+
 .chart-placeholder {
   flex: 1;
+  min-height: 180px;
   border-radius: 10px;
   border: 1px dashed rgba(148, 163, 184, 0.4);
   display: flex;
@@ -197,6 +201,8 @@ body {
   color: var(--muted);
   font-size: 13px;
 }
+
+.chart-placeholder canvas { width:100%; height:100%; display:block; }
 
 /* Event log */
 .log-card {

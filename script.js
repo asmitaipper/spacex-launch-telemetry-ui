@@ -13,6 +13,9 @@ const velocityEl = document.getElementById("velocity");
 const stageEl = document.getElementById("stage");
 const fuelEl = document.getElementById("fuel");
 const logEl = document.getElementById("eventLog");
+const chart = document.getElementById("altitudeChart");
+const chartReading = document.getElementById("chartReading");
+const readings = [];
 
 function formatT(seconds) {
   const sign = seconds >= 0 ? "-" : "+";
@@ -27,6 +30,27 @@ function appendEvent(message) {
   const currentT = formatT(tMinusSeconds);
   li.textContent = `[T${currentT}] ${message}`;
   logEl.prepend(li);
+}
+
+function drawChart() {
+  const context = chart.getContext("2d");
+  const width = chart.clientWidth * window.devicePixelRatio;
+  const height = chart.clientHeight * window.devicePixelRatio;
+  chart.width = width;
+  chart.height = height;
+  context.clearRect(0, 0, width, height);
+  context.strokeStyle = "rgba(148,163,184,.18)";
+  context.lineWidth = 1;
+  for (let row = 1; row < 4; row += 1) { const y = (height / 4) * row; context.beginPath(); context.moveTo(0, y); context.lineTo(width, y); context.stroke(); }
+  if (readings.length < 2) return;
+  const max = Math.max(10, ...readings);
+  const step = width / Math.max(1, readings.length - 1);
+  context.beginPath();
+  readings.forEach((value, index) => { const x = index * step; const y = height - (value / max) * (height - 12) - 6; index ? context.lineTo(x, y) : context.moveTo(x, y); });
+  context.strokeStyle = "#2dd4bf";
+  context.lineWidth = 3 * window.devicePixelRatio;
+  context.lineJoin = "round";
+  context.stroke();
 }
 
 // Countdown / timeline
@@ -65,5 +89,12 @@ setInterval(() => {
     altitudeEl.textContent = `${altitude.toFixed(1)} km`;
     velocityEl.textContent = `${velocity.toFixed(0)} m/s`;
     fuelEl.textContent = `${fuel.toFixed(0)}%`;
+    readings.push(altitude);
+    if (readings.length > 45) readings.shift();
+    chartReading.textContent = `${altitude.toFixed(1)} km current`;
+    drawChart();
   }
 }, 1000);
+
+window.addEventListener("resize", drawChart);
+drawChart();
